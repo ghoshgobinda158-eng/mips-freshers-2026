@@ -7,6 +7,7 @@ const path = require("path");
 const fs = require("fs");
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 8080;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-before-deploying";
 const SESSION_SECRET = process.env.SESSION_SECRET || "development-only-change-me";
