@@ -33,21 +33,36 @@ function filterStudents() {
   const q = $("#studentSearch").value.toLowerCase().trim(), d = $("#departmentFilter").value;
   renderStudents(allStudents.filter(s => (!q || `${s.name} ${s.department} ${s.bio}`.toLowerCase().includes(q)) && (d === "All" || s.department === d)));
 }
-$("#studentSearch").addEventListener("input", filterStudents);
-$("#departmentFilter").addEventListener("change", filterStudents);
 
 $("#registrationForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = e.currentTarget.querySelector("button"), status = $("#formStatus");
-  btn.disabled = true; btn.querySelector("span").textContent = "SENDING...";
+
+  const form = e.currentTarget;
+  const btn = form.querySelector("button");
+  const status = $("#formStatus");
+
+  btn.disabled = true;
+  btn.querySelector("span").textContent = "SENDING...";
+
   try {
-    const payload = Object.fromEntries(new FormData(e.currentTarget).entries());
-    const result = await api("/api/register", { method: "POST", body: JSON.stringify(payload) });
+    const payload = Object.fromEntries(new FormData(form).entries());
+
+    const result = await api("/api/register", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+
     status.innerHTML = `${escapeHTML(result.message)} <a class="pass-result-link" href="${escapeHTML(result.passUrl)}">OPEN YOUR DIGITAL PASS ↗</a>`;
-    e.currentTarget.reset();
-  } catch (err) { status.textContent = err.message; }
-  finally { btn.disabled = false; btn.querySelector("span").textContent = "SUBMIT REGISTRATION"; }
+
+    form.reset();
+  } catch (err) {
+    status.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.querySelector("span").textContent = "SUBMIT REGISTRATION";
+  }
 });
+
 
 function startCountdown(date) {
   const target = new Date(date).getTime();
